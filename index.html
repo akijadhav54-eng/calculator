@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Position Size Calculator | AJ Wealth Solutions</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef3f8;--card:#fff;--ink:#10233a;--mute:#566a80;--line:#cbd8e6;--brand:#0b4f8a;--go:#0a7a4b;--bad:#b3261e;--soft:#e6f5ee}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1420;--card:#132133;--ink:#eaf1f8;--mute:#9fb1c5;--line:#2c4058;--brand:#1c67a8;--go:#55d69a;--bad:#ff8a80;--soft:#10302a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:linear-gradient(135deg,var(--brand),#0a7a6b);color:#fff;text-align:center;padding:28px 16px 56px}
+h1{margin:0;font-size:1.6rem}
+main{max-width:460px;margin:-36px auto 0;padding:0 14px 24px}
+.card{background:var(--card);border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 8px 24px #0002}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+button{font:inherit;font-weight:600;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;cursor:pointer}
+button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+label{display:block;font-weight:600;margin:14px 0 5px}
+input,select{width:100%;font:inherit;font-size:1.05rem;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.result{background:var(--soft);border-radius:14px;padding:16px;margin-top:18px}
+#qty{font-size:2.5rem;font-weight:800;color:var(--go)}
+.row{display:flex;justify-content:space-between;gap:10px}
+#warn{color:var(--bad);font-weight:600;white-space:pre-line;margin:6px 0 0}
+.promo{border-top:6px solid var(--go)}
+.promo h2{margin:0 0 6px;font-size:1.25rem}
+.cta{display:block;text-align:center;background:var(--go);color:var(--card);font-weight:700;text-decoration:none;border-radius:12px;padding:13px;margin:14px 0}
+small{color:var(--mute)}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Position Size Calculator</h1>
+<div>Know your quantity before you trade. Free to use.</div>
+</header>
+<main>
+<div class="card">
+  <div class="tabs">
+    <button data-m="cash" aria-pressed="true">Cash</button>
+    <button data-m="intra" aria-pressed="false">Intraday</button>
+    <button data-m="fno" aria-pressed="false">F&amp;O</button>
+  </div>
+  <label for="cap">Trading capital (₹)</label>
+  <input id="cap" type="number" inputmode="decimal" value="10000">
+  <label for="risk">Risk per trade</label>
+  <select id="risk"><option value="0.5">0.5%</option><option value="1" selected>1%</option><option value="1.5">1.5%</option><option value="2">2%</option></select>
+
+  <section id="stock">
+    <div id="intraBox" hidden>
+      <label for="side">Trade side</label>
+      <select id="side"><option value="buy">Buy first (long)</option><option value="sell">Sell first (short)</option></select>
+      <label for="lev">Leverage from broker (1 = none)</label>
+      <input id="lev" type="number" inputmode="decimal" value="1" min="1" max="5">
+    </div>
+    <label for="entry">Entry price (₹)</label>
+    <input id="entry" type="number" inputmode="decimal" value="405">
+    <label for="sl">Stop-loss price (₹)</label>
+    <input id="sl" type="number" inputmode="decimal" value="390">
+  </section>
+
+  <section id="fno" hidden>
+    <label for="type">Spread type</label>
+    <select id="type"><option value="debit">Debit spread (you pay premium)</option><option value="credit">Credit spread (you receive premium)</option></select>
+    <div id="widthBox"><label for="width">Gap between strikes (points)</label><input id="width" type="number" inputmode="decimal" value="50"></div>
+    <label for="prem">Net premium per share (₹)</label>
+    <input id="prem" type="number" inputmode="decimal" value="15">
+    <label for="lot">Lot size (check with your broker)</label>
+    <input id="lot" type="number" inputmode="numeric" value="50">
+  </section>
+
+  <div class="result" aria-live="polite">
+    <small>Maximum quantity, before charges and slippage</small>
+    <div id="qty"></div>
+    <div id="info"></div>
+    <p id="warn"></p>
+  </div>
+</div>
+
+<div class="card promo">
+  <h2>AJ Wealth Solutions</h2>
+  <div><b>AMFI-registered Mutual Fund Distributor</b><br>ARN-338966</div>
+  <p>Planning for long-term goals? Get help with starting a SIP (a fixed amount invested regularly) and choosing mutual funds for your goals.</p>
+  <a class="cta" href="https://ajwealthsolutions.in" target="_blank" rel="noopener">Start your mutual fund journey →</a>
+  <small>Mutual Fund investments are subject to market risks, read all scheme related documents carefully.</small>
+</div>
+
+<p><small>This calculator is for education only. It is not investment or trading advice, or a recommendation to trade. Price gaps and slippage can make losses bigger than shown. F&amp;O trading carries high risk.</small></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+const rs = n => '₹' + n.toLocaleString('en-IN', {maximumFractionDigits: 2});
+const row = (a, b) => `<div class="row"><span>${a}</span><b>${b}</b></div>`;
+let mode = 'cash';
+
+function calc() {
+  const cap = num('cap'), budget = cap * num('risk') / 100;
+  let qty = '—', info = row('Risk budget', rs(budget)), warn = [];
+  $('widthBox').hidden = $('type').value === 'debit';
+  if (mode !== 'fno') {
+    const intra = mode === 'intra';
+    const short = intra && $('side').value === 'sell';
+    const lev = intra ? Math.min(Math.max(num('lev'), 1), 5) : 1;
+    const e = num('entry'), s = num('sl');
+    const per = short ? s - e : e - s;
+    if (cap > 0 && e > 0 && s > 0 && per > 0) {
+      const byRisk = Math.floor(budget / per + 1e-9);
+      const n = Math.min(byRisk, Math.floor(cap * lev / e));
+      qty = n + (n === 1 ? ' share' : ' shares');
+      info += row('Trade value', rs(n * e)) + row('Own money needed (approx.)', rs(n * e / lev)) + row('Loss at stop-loss', rs(n * per));
+      if (n < byRisk) warn.push('Quantity is limited by your capital.');
+      if (n === 0) warn.push('This trade does not fit your limits. Skip it.');
+    } else warn.push(short ? 'For a short trade, stop-loss must be above entry price.' : 'For a buy trade, stop-loss must be below entry price.');
+  } else {
+    const debit = $('type').value === 'debit';
+    const p = num('prem'), lot = num('lot');
+    const per = debit ? p : num('width') - p;
+    if (cap > 0 && p > 0 && per > 0 && lot > 0) {
+      const lots = Math.floor(budget / (per * lot) + 1e-9);
+      qty = lots + (lots === 1 ? ' lot' : ' lots');
+      info += row('Max loss per lot', rs(per * lot)) + row('Total max loss', rs(lots * per * lot));
+      if (lots === 0) warn.push('1 lot is above your risk budget. Skip this trade.');
+      warn.push('Check the margin needed with your broker.');
+    } else warn.push('Check your values. Credit premium must be less than the strike gap.');
+  }
+  $('qty').textContent = qty;
+  $('info').innerHTML = info;
+  $('warn').textContent = warn.join('\n');
+}
+document.querySelectorAll('button[data-m]').forEach(b => b.onclick = () => {
+  mode = b.dataset.m;
+  document.querySelectorAll('button[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('stock').hidden = mode === 'fno';
+  $('fno').hidden = mode !== 'fno';
+  $('intraBox').hidden = mode !== 'intra';
+  calc();
+});
+document.addEventListener('input', calc);
+calc();
+</script>
+</body>
+</html>
