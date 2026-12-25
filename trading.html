@@ -83,16 +83,18 @@ const tools = [
    money('t','Target price (₹, optional)',''),
    money('lev','Leverage (1 to 5)',1),
    ['type','F&O spread type','debit',[['debit','Debit'],['credit','Credit']]],
-   money('w','Gap between strikes (₹ per share)',50), money('lot','Lot size',50),
-   money('margin','Broker margin per lot (₹, optional)','')],
+   money('w','Strike gap, ₹ per share (needed for credit, optional for debit)',''), money('lot','Lot size',50),
+   money('margin','Margin per lot, entered by you (₹, optional)','')],
   calc(v){const fno=v.mode==='fno', sell=v.mode==='sell', intra=sell||v.mode==='buy', bad=[];
    const has=x=>x!==null, pos=x=>Number.isFinite(x)&&x>0;
    const need=(ok,msg)=>{if(!ok) bad.push(msg);};
    need(pos(v.cap)&&v.cap<=1e10,'Capital must be above 0 and up to ₹1,000 crore.');
    need(pos(v.risk)&&v.risk<=2,'Risk must be above 0 and not more than 2%.');
    if(fno){
-    need(pos(v.w),'Strike gap must be above 0.');
-    need(pos(v.prem)&&v.prem<v.w,'Net premium must be above 0 and less than the strike gap.');
+    need(pos(v.prem),'Net '+v.type+' must be above 0.');
+    if(v.type==='credit') need(pos(v.w),'Enter a strike gap above 0 for a credit spread.');
+    else need(!has(v.w)||pos(v.w),'Strike gap must be above 0, or left blank.');
+    if(pos(v.w)&&pos(v.prem)) need(v.prem<v.w,'Net '+v.type+' must be less than the strike gap.');
     need(pos(v.lot)&&Number.isInteger(v.lot),'Lot size must be a positive whole number.');
     need(!has(v.margin)||pos(v.margin),'Margin must be above 0, or left blank.');
    }else{
@@ -108,24 +110,32 @@ const tools = [
    const per=round(fno?(v.type==='debit'?v.prem:v.w-v.prem):Math.abs(v.e-v.s));
    if(!(per>0)) return ['Check your values','—',[],'The risk per share is too small to calculate.'];
    const unit=round(fno?per*v.lot:per), byRisk=Math.floor(budget/unit+1e-9);
-   let q=byRisk, need1=null;
-   if(!fno) need1=v.e/(intra?v.lev:1);
-   else{const paid=v.type==='debit'?v.prem*v.lot:null; need1=has(v.margin)?Math.max(v.margin,paid||0):paid;}
-   if(need1!==null) q=Math.min(q,Math.floor(v.cap/need1+1e-9));
+   const paid=fno&&v.type==='debit'?round(v.prem*v.lot):null;
+   const need1=!fno?v.e/(intra?v.lev:1):has(v.margin)?Math.max(v.margin,paid||0):null;
+   const byCap=need1===null?null:Math.floor(v.cap/need1+1e-9);
+   const byPrem=need1===null&&paid!==null?Math.floor(v.cap/paid+1e-9):null;
+   const q=Math.min(byRisk,byCap??byPrem??byRisk), cost=need1??paid;
+   const unitName=fno?' lot(s)':' share(s)';
    const rows=[['Trading capital',px(v.cap)],['Risk percentage',v.risk+'%'],['Risk amount',px(budget)]];
-   if(fno) rows.push(['Net '+v.type+' per share',px(v.prem)],['Strike gap',px(v.w)],['Stop-loss price','Not used: spread maximum loss']);
+   if(fno) rows.push(['Net '+v.type+' per share',px(v.prem)],['Strike gap',has(v.w)?px(v.w):'Not entered'],['Stop-loss price','Not used: spread maximum loss']);
    else rows.push(['Entry price',px(v.e)],['Stop-loss price',px(v.s)]);
-   rows.push(['Risk per '+(fno?'lot':'share'),px(unit)],['Maximum quantity',q+(fno?' lot(s) = '+q*v.lot+' shares':' share(s)')],
-    ['Capital required (approx.)',need1===null?'Not calculated: check broker':px(round(q*need1))],
-    [fno?'Theoretical maximum loss':'Estimated loss at stop-loss',px(round(q*unit))]);
-   if(fno) rows.push(['Max profit ÷ max loss (before costs)',((v.type==='debit'?v.w-v.prem:v.prem)/per).toFixed(2)+' : 1']);
+   rows.push(['Risk per '+(fno?'lot':'share'),px(unit)],['Risk-based maximum',byRisk+unitName],
+    ['Capital-based maximum',byCap===null?'Not verified: no margin entered':byCap+unitName+(fno?' (your margin figure)':'')]);
+   if(byPrem!==null) rows.push(['Premium-only limit (margin not checked)',byPrem+unitName]);
+   if(fno) rows.push(['Margin per lot (entered by you, not live)',has(v.margin)?px(v.margin):'Not entered']);
+   rows.push(['Final quantity',q+unitName+(fno?' = '+q*v.lot+' shares':'')],
+    [fno?'Theoretical maximum loss':'Estimated loss at stop-loss',px(round(q*unit))],
+    ['Available capital',px(v.cap)],
+    [need1===null&&fno?(paid===null?'Capital required':'Net premium payable'):'Capital required (approx.)',cost===null?'Not verified: check broker':px(round(q*cost))]);
+   if(fno) rows.push(['Max profit ÷ max loss (before costs)',has(v.w)?((v.type==='debit'?v.w-v.prem:v.prem)/per).toFixed(2)+' : 1':'Enter strike gap to see this']);
    else if(has(v.t)) rows.push(['Risk-to-reward ratio','1 : '+(Math.abs(v.t-v.e)/per).toFixed(2)]);
    const warn=[];
    if(q<byRisk) warn.push('⚠️ Quantity is limited by your capital.');
+   if(fno&&need1===null) warn.push('⚠️ Capital affordability is NOT verified because no margin was entered.');
    if(q===0) warn.push('⚠️ This trade does not fit your limits. Skip it.');
    warn.push('⚠️ Actual loss can be higher because of brokerage, taxes, exchange charges, slippage (a worse price than planned), price gaps and orders that do not execute.');
    if(fno) warn.push('⚠️ Margin is not calculated here. Confirm it with your broker before trading. The maximum loss assumes both legs are filled and held as a hedged spread; closing one leg or expiry settlement can change your risk.');
-   return ['Maximum quantity', q+(fno?' lot(s)':' share(s)'), rows, warn.join(' ')];}}
+   return [need1===null?'Maximum by risk (capital not verified)':'Maximum quantity', q+unitName, rows, warn.join(' ')];}}
 ];
 
 const $ = id => document.getElementById(id);
@@ -138,7 +148,7 @@ function fit(v){
 }
 function run(){
   const v = {};
-  for (const el of $('form').elements) v[el.name] = el.tagName === 'SELECT' ? el.value : el.value !== '' ? Number(el.value) : (['t','margin'].includes(el.name) && !el.validity.badInput ? null : NaN);
+  for (const el of $('form').elements) v[el.name] = el.tagName === 'SELECT' ? el.value : el.value !== '' ? Number(el.value) : (['t','margin','w'].includes(el.name) && !el.validity.badInput ? null : NaN);
   fit(v);
   let [label, big, rows, note = ''] = tool.calc(v);
   $('warn').textContent = note;

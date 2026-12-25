@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Official Launch | AJ Wealth Solutions</title>
+<meta property="og:title" content="AJ Wealth Solutions: Official Launch on 1 January 2027">
+<meta property="og:description" content="Free financial calculators. Countdown to launch.">
+<meta property="og:url" content="https://akijadhav54-eng.github.io/calculator/launch.html">
+<meta property="og:image" content="https://akijadhav54-eng.github.io/calculator/preview.jpg">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#065f46;color:#fff;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:16px}
+main{max-width:460px;width:100%}img{width:140px;height:140px;border-radius:50%;object-fit:cover;border:4px solid #fbbf24}
+h1{margin:12px 0 0;font-size:1.6rem}.gold{color:#fbbf24}
+#clock{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0}
+#clock div{background:#faf7ee;color:#065f46;border-radius:12px;padding:12px 2px}
+#clock b{display:block;font-size:2rem;font-variant-numeric:tabular-nums}
+.btn{display:block;background:#fbbf24;color:#12332a;font-weight:800;text-decoration:none;border-radius:12px;padding:14px;margin:18px 0 10px}
+a{color:#fff;overflow-wrap:anywhere}
+</style></head><body><main>
+<img src="photo.jpg" alt="Akash, AJ Wealth Solutions">
+<h1>AJ WEALTH SOLUTIONS</h1><div class="gold">Turning Dreams Into Disciplined Investments.</div>
+<section id="wait"><h2>Official launch in</h2>
+<div id="clock"><div><b id="d">–</b>Days</div><div><b id="h">–</b>Hours</div><div><b id="m">–</b>Minutes</div><div><b id="s">–</b>Seconds</div></div>
+<p>1 January 2027, 12:00 AM (India time)</p></section>
+<section id="live" hidden aria-live="polite"><h2>🎉 We are live! Happy New Year!</h2>
+<a class="btn" href="https://akijadhav54-eng.github.io/calculator/index.html">Open the calculators →</a>
+<a href="https://akijadhav54-eng.github.io/calculator/index.html">https://akijadhav54-eng.github.io/calculator/index.html</a></section>
+<p><small>AMFI-registered Mutual Fund Distributor · ARN-338966</small></p>
+</main><script>
+const LAUNCH=Date.parse('2027-01-01T00:00:00+05:30'),$=i=>document.getElementById(i);
+function tick(){const left=Math.ceil((LAUNCH-Date.now())/1000);
+if(left<=0){$('wait').hidden=true;$('live').hidden=false;clearInterval(timer);return}
+const p=n=>String(n).padStart(2,'0');
+$('d').textContent=Math.floor(left/86400);$('h').textContent=p(Math.floor(left/3600)%24);$('m').textContent=p(Math.floor(left/60)%60);$('s').textContent=p(left%60)}
+const timer=setInterval(tick,250);tick();
+</script></body></html>
