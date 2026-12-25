@@ -23,21 +23,31 @@ button,.btn{font:inherit;font-weight:700;border:1.5px solid var(--em);border-rad
 #err{color:#dc2626;font-weight:700}table{width:100%;border-collapse:collapse}td{border-top:1px solid var(--line);padding:4px;overflow-wrap:anywhere}
 summary{min-height:40px;display:flex;align-items:center}input[aria-invalid=true]{border-color:#dc2626;border-width:3px}
 #report,#cmp{overflow-x:auto}.only{display:none}.ps{display:none}@media print{.ps{display:block}body.rp main>*:not(#report){display:none!important}body.rp .only{display:block}header,nav,button,.btn,.noprint{display:none!important}}
+body:not([data-view=home]) [data-v=home],body:not([data-view=calc]) [data-v=calc],body:not([data-view=rules]) [data-v=rules],body:not([data-view=faq]) [data-v=faq]{display:none!important}
+.tile{display:block;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--em);border-radius:14px;padding:14px 16px;margin-bottom:10px;text-decoration:none;font-weight:700}.tile small{display:block;font-weight:400}
 </style></head><body>
 <header><a href="https://www.ajwealthsolutions.in/"><img src="photo.jpg" alt="Akash, AJ Wealth Solutions"><div><h1>AJ WEALTH SOLUTIONS</h1><div>Turning Dreams Into Disciplined Investments.</div><small>AMFI-registered Mutual Fund Distributor · ARN-338966</small></div></a></header>
 <main>
-<nav class="card"><label for="pick">Choose a calculator</label><select id="pick"></select><a class="btn" href="#rules">7 Money Rules</a><a class="btn" href="#faq">FAQ</a><a class="btn" href="trading.html">Position size</a></nav>
-<section class="card"><div class="ps"><h2>AJ WEALTH SOLUTIONS</h2><p>Turning Dreams Into Disciplined Investments.<br>AMFI-registered Mutual Fund Distributor · ARN-338966<br><span id="pdate"></span></p></div><h2 id="title"></h2><div id="form"></div>
+<div data-v="home"><section class="card"><h2>What I do</h2><p>Personalised mutual fund and SIP planning to help you reach your financial goals with confidence. Honest advice, zero advisory fees, and a partner who stays with you for the long run.</p>
+<h2>How I create value</h2><p>🎯 Plan your SIP around your goals, time and comfort with risk<br>📚 Explain your options in simple words before you invest<br>🤝 Help with paperwork and review your progress with you</p>
+<p><small>I am an independent AMFI-registered Mutual Fund Distributor. I charge you no advisory fee; I earn commission from fund houses on regular plans.</small></p></section>
+<a class="tile" href="#calc">🧮 Calculators<small>SIP, loan, retirement and more</small></a>
+<a class="tile" href="#health">❤️ Financial health score<small>A quick self-check</small></a>
+<a class="tile" href="#rules">📘 7 Money Rules<small>Simple guides</small></a>
+<a class="tile" href="trading.html">📊 Position size<small>For traders, education only</small></a>
+<a class="tile" href="#faq">❓ Questions<small>Returns, privacy and advice</small></a></div>
+<nav class="card" data-v="calc"><a class="btn solid" href="#">← Home</a><label for="pick">Choose a calculator</label><select id="pick" autocomplete="off"></select><a class="btn" href="#rules">7 Money Rules</a><a class="btn" href="#faq">FAQ</a><a class="btn" href="trading.html">Position size</a></nav>
+<section data-v="calc" class="card"><div class="ps"><h2>AJ WEALTH SOLUTIONS</h2><p>Turning Dreams Into Disciplined Investments.<br>AMFI-registered Mutual Fund Distributor · ARN-338966<br><span id="pdate"></span></p></div><h2 id="title"></h2><div id="form"></div>
 <div id="out"><div id="err"></div><div id="label"></div><div id="big" aria-live="polite"></div><div id="words"></div><div id="bar"></div><div id="rows"></div></div>
 <button id="reset">Reset</button><button id="save">Save to compare</button><button id="share">Share on WhatsApp</button><button id="pdf">Save as PDF</button><button id="add">Add to report</button>
 <div id="cmp"></div><p><b>Formula:</b> <span id="formula"></span></p><p><b>Example and assumptions:</b> <span id="note"></span></p></section>
-<section id="report" class="card" hidden><div class="only"><h2>AJ WEALTH SOLUTIONS</h2><p>Turning Dreams Into Disciplined Investments.<br>AMFI-registered Mutual Fund Distributor · ARN-338966<br>+91 9766291265 · www.ajwealthsolutions.in</p></div>
+<section data-v="calc" id="report" class="card" hidden><div class="only"><h2>AJ WEALTH SOLUTIONS</h2><p>Turning Dreams Into Disciplined Investments.<br>AMFI-registered Mutual Fund Distributor · ARN-338966<br>+91 9766291265 · www.ajwealthsolutions.in</p></div>
 <h2>Your calculation report</h2><div id="date"></div><div id="items"></div><button id="printr" class="solid">Save report as PDF</button><button id="clear">Clear report</button>
 <p><small>Educational estimates based on your inputs, not guaranteed and not personal advice. Mutual Fund investments are subject to market risks, read all scheme related documents carefully.</small></p></section>
-<section id="rules" class="noprint"><h2>7 Money Rules</h2><div id="rl"></div></section>
-<section class="card noprint"><h2>Start Your SIP Journey</h2><p>Talk to us about your goals before choosing a mutual fund.</p>
+<section data-v="rules" class="noprint"><a class="btn solid" href="#">← Home</a><h2>7 Money Rules</h2><div id="rl"></div></section>
+<section data-v="home" class="card noprint"><h2>Start Your SIP Journey</h2><p>Talk to us about your goals before choosing a mutual fund.</p>
 <a class="btn solid" href="https://wa.me/919766291265?text=Hello%2C%20I%20want%20to%20know%20about%20starting%20a%20SIP">WhatsApp us</a><a class="btn" href="https://www.ajwealthsolutions.in/">Visit website</a></section>
-<section id="faq" class="noprint"><h2>Questions</h2>
+<section data-v="faq" class="noprint"><a class="btn solid" href="#">← Home</a><h2>Questions</h2>
 <details><summary>Are these returns guaranteed?</summary>No. You choose an assumed rate. Real returns can be lower or negative.</details>
 <details><summary>Is my data stored?</summary>The calculator works in your browser and does not save or upload your numbers. Sharing sends the result to WhatsApp.</details>
 <details><summary>Is this personal advice?</summary>No. It is for learning only.</details></section>
@@ -101,7 +111,7 @@ $('reset').onclick=()=>show(name);
 $('share').onclick=()=>{if(last)open('https://wa.me/?text='+encodeURIComponent(last+'\n\nEstimate only, not guaranteed or advice. Mutual Fund investments are subject to market risks, read all scheme related documents carefully.\nAJ Wealth Solutions, AMFI-registered Mutual Fund Distributor, ARN-338966\n'+location.href))};
 $('pdf').onclick=()=>print();
 const names=Object.keys(T).filter(n=>n!=='Financial health score');names.splice(1,0,'Financial health score');
-for(const n of names)$('pick').add(new Option(n,n));$('pick').onchange=e=>show(e.target.value);
+for(const n of names)$('pick').add(new Option(n,n));$('pick').onchange=e=>location.hash=encodeURIComponent(e.target.value);
 const R=[['Rule of 72','72 ÷ return % gives rough years to double.','At 8%, ₹1 lakh may become ₹2 lakh in about 9 years.','Rough, and real returns change every year.','Rule of 72'],
 ['20/4/10 car rule','20% down, loan up to 4 years, car costs within 10% of income.','Income ₹60,000: keep car costs near ₹6,000 a month.','A guide only. Other loans matter too.','EMI'],
 ['4% rule','Withdraw 4% in year one, then adjust for inflation.','₹1 crore gives ₹4 lakh in year one.','Based on US history. It may not suit India or a long retirement.','Retirement'],
@@ -110,8 +120,13 @@ const R=[['Rule of 72','72 ÷ return % gives rough years to double.','At 8%, ₹
 ['Protect your capital','Ask how much loss your life can handle (risk capacity).','Keep rent, emergency and near-term goal money out of risky investments.','Comfort with risk and ability to bear loss are different.','Emergency fund'],
 ['6-month emergency fund','Keep about 6 months of expenses.','₹25,000 a month needs ₹1,50,000.','Irregular income may need more.','Emergency fund']];
 $('rl').innerHTML=R.map(([t,a,b,c,g],i)=>`<details><summary>${i+1}. ${t}</summary><p>${a}</p><p><b>Example:</b> ${b}</p><p><b>Limit:</b> ${c}</p>${g?`<button data-g="${g}">Try the calculator</button>`:''}</details>`).join('');
-$('rl').onclick=e=>{if(e.target.dataset.g){show(e.target.dataset.g);$('title').scrollIntoView()}};
-show('SIP');
+$('rl').onclick=e=>{if(e.target.dataset.g)location.hash=encodeURIComponent(e.target.dataset.g)};
+function route(){let h=decodeURIComponent(location.hash.slice(1));
+const calc=h==='calc'?'SIP':h==='health'?'Financial health score':T[h]?h:null;
+document.body.dataset.view=calc?'calc':h==='rules'||h==='faq'?h:'home';
+if(calc){if(calc!==name)show(calc);else $('pick').value=calc}
+scrollTo(0,0)}
+onhashchange=route;show('SIP');route();
 onbeforeprint=()=>$('pdate').textContent='Date: '+new Date().toLocaleDateString('en-IN');
 $('pdf').onclick=()=>{onbeforeprint();print()};
 </script></body></html>
