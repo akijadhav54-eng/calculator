@@ -100,7 +100,8 @@ onafterprint=()=>document.body.classList.remove('rp');
 $('reset').onclick=()=>show(name);
 $('share').onclick=()=>{if(last)open('https://wa.me/?text='+encodeURIComponent(last+'\n\nEstimate only, not guaranteed or advice. Mutual Fund investments are subject to market risks, read all scheme related documents carefully.\nAJ Wealth Solutions, AMFI-registered Mutual Fund Distributor, ARN-338966\n'+location.href))};
 $('pdf').onclick=()=>print();
-for(const n in T)$('pick').add(new Option(n,n));$('pick').onchange=e=>show(e.target.value);
+const names=Object.keys(T).filter(n=>n!=='Financial health score');names.splice(1,0,'Financial health score');
+for(const n of names)$('pick').add(new Option(n,n));$('pick').onchange=e=>show(e.target.value);
 const R=[['Rule of 72','72 ÷ return % gives rough years to double.','At 8%, ₹1 lakh may become ₹2 lakh in about 9 years.','Rough, and real returns change every year.','Rule of 72'],
 ['20/4/10 car rule','20% down, loan up to 4 years, car costs within 10% of income.','Income ₹60,000: keep car costs near ₹6,000 a month.','A guide only. Other loans matter too.','EMI'],
 ['4% rule','Withdraw 4% in year one, then adjust for inflation.','₹1 crore gives ₹4 lakh in year one.','Based on US history. It may not suit India or a long retirement.','Retirement'],
