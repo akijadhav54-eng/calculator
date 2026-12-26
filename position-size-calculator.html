@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Position size calculator</title>
+<style>
+  :root { --bg:#eef3f1; --card:#fff; --ink:#12302b; --muted:#566b66; --accent:#0b7a63; --line:#c9d8d3; color-scheme:light; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1c19; --card:#172925; --ink:#e6f2ee; --muted:#9db5ae; --accent:#4fd1b0; --line:#2f4a43; color-scheme:dark; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font-family:system-ui, sans-serif; }
+  main { max-width:440px; margin:auto; background:var(--card); border-radius:12px; padding:20px; }
+  h1 { font-size:1.4rem; margin:0 0 4px; }
+  h2 { font-size:1.05rem; margin:24px 0 0; border-top:1px solid var(--line); padding-top:16px; }
+  p { color:var(--muted); margin:4px 0; }
+  label { display:block; margin-top:14px; font-weight:600; }
+  input { width:100%; margin-top:6px; padding:11px; font-size:1rem; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); }
+  output { display:block; margin-top:14px; line-height:1.7; }
+  output strong { color:var(--accent); font-size:1.5rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Position size calculator</h1>
+  <p>Know your capital before you take a trade.</p>
+
+  <label>Money you can lose in one trade (₹)
+    <input id="risk" type="number" min="0" value="3000">
+  </label>
+  <label>Risk as % of capital
+    <input id="pct" type="number" min="0" max="100" step="0.1" value="2">
+  </label>
+  <output id="capitalOut" aria-live="polite"></output>
+
+  <h2>How many shares to buy</h2>
+  <label>Buy price (₹)
+    <input id="entry" type="number" min="0" step="0.05" value="500">
+  </label>
+  <label>Stop loss price (₹)
+    <input id="stop" type="number" min="0" step="0.05" value="480">
+  </label>
+  <output id="qtyOut" aria-live="polite"></output>
+  <p>Brokerage, taxes and price gaps can make the real loss bigger.</p>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const rupees = n => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+  function calculate() {
+    const risk = Number($('risk').value);
+    const pct = Number($('pct').value);
+    const entry = Number($('entry').value);
+    const stop = Number($('stop').value);
+
+    if (risk <= 0 || pct <= 0 || pct > 100) {
+      $('capitalOut').textContent = 'Enter a risk amount and a % between 0 and 100.';
+      $('qtyOut').textContent = '';
+      return;
+    }
+    const capital = risk * 100 / pct;
+    $('capitalOut').innerHTML = 'Capital needed<br><strong>' + rupees(capital) + '</strong>';
+
+    if (entry <= 0 || stop <= 0 || stop >= entry) {
+      $('qtyOut').textContent = 'Stop loss must be above 0 and below the buy price.';
+      return;
+    }
+    // Shares allowed by risk, but never more than your capital can buy
+    const byRisk = Math.floor(risk / (entry - stop) + 1e-9);
+    const byMoney = Math.floor(capital / entry + 1e-9);
+    const qty = Math.min(byRisk, byMoney);
+
+    $('qtyOut').innerHTML = 'Buy quantity<br><strong>' + qty + ' shares</strong><br>' +
+      'Money used: ' + rupees(qty * entry) + '<br>' +
+      'Loss if stop loss hits: ' + rupees(qty * (entry - stop)) +
+      (byMoney < byRisk ? '<br>Quantity is limited by your capital.' : '');
+  }
+
+  document.querySelectorAll('input').forEach(i => i.addEventListener('input', calculate));
+  calculate();
+</script>
+</body>
+</html>
