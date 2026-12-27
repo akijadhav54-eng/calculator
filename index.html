@@ -40,7 +40,7 @@ body:not([data-view=home]) [data-v=home],body:not([data-view=calc]) [data-v=calc
 <nav class="card" data-v="calc"><a class="btn solid" href="#">← Home</a><label for="pick">Choose a calculator</label><select id="pick" autocomplete="off"></select></nav>
 <section data-v="calc" class="card"><div class="ps"><h2>AJ WEALTH SOLUTIONS</h2><p>Turning Dreams Into Disciplined Investments.<br>AMFI-registered Mutual Fund Distributor · ARN-338966<br><span id="pdate"></span></p></div><h2 id="title"></h2><div id="form"></div>
 <div id="out"><div id="err"></div><div id="label"></div><div id="big" aria-live="polite"></div><div id="words"></div><div id="bar"></div><div id="rows"></div></div>
-<button id="reset">Reset</button><button id="save">Save to compare</button><button id="share">Share on WhatsApp</button><button id="pdf">Save as PDF</button><button id="add">Add to report</button>
+<div id="improve" class="noprint" hidden></div><button id="reset">Reset</button><button id="save">Save to compare</button><button id="share">Share on WhatsApp</button><button id="pdf">Save as PDF</button><button id="add">Add to report</button>
 <div id="cmp"></div><p><b>Formula:</b> <span id="formula"></span></p><p><b>Example and assumptions:</b> <span id="note"></span></p></section>
 <section data-v="calc" id="report" class="card" hidden><div class="only"><h2>AJ WEALTH SOLUTIONS</h2><p>Turning Dreams Into Disciplined Investments.<br>AMFI-registered Mutual Fund Distributor · ARN-338966<br>+91 9766291265 · www.ajwealthsolutions.in</p></div>
 <h2>Your calculation report</h2><div id="date"></div><div id="items"></div><button id="printr" class="solid">Save report as PDF</button><button id="clear">Clear report</button>
@@ -94,7 +94,16 @@ const q=r.big[0]=='₹'?Number(r.big.replace(/[^0-9.]/g,'')):0;$('words').textCo
 now=bad.length?[]:[...fs.map(([k,l,,,,op])=>[l,op?op[v[k]]:v[k].toLocaleString('en-IN')]),[r.label,r.big],...r.rows];
 $('rows').innerHTML=r.rows.map(([a,b])=>`<div class="row"><span>${a}</span><b>${b}</b></div>`).join('');
 const s=r.bar?r.bar[0]+r.bar[1]:0;$('bar').innerHTML=s?`<div class="bar"><i style="width:${r.bar[0]/s*100}%"></i><i style="width:${r.bar[1]/s*100}%"></i></div><small>Green: ${name=='EMI'?'loan':'invested'} · Amber: ${name=='EMI'?'interest':'returns'}</small>`:'';
+improve(!bad.length);
 last=bad.length?'':[name,...now.map(x=>x.join(': '))].join('\n');}
+function improve(ok){const box=$('improve');box.hidden=!(ok&&name==='Financial health score');if(box.hidden)return;
+const g=k=>Number($('in_'+k).value),t=[];
+if(g('fund')<6*(g('exp')+g('emi')))t.push('🛟 Build emergency savings up to 6 months of expenses and EMIs.');
+if(g('sav')<0.2*g('inc'))t.push('💰 Try to save or invest at least 20% of your income, raising it step by step.');
+if(g('emi')>0.3*g('inc'))t.push('🏦 Bring EMIs below 30% of income before taking new loans.');
+if(!g('hi'))t.push('🏥 Look into health insurance.');
+if(!g('li'))t.push('👨‍👩‍👧 Look into life cover if someone depends on you.');
+box.innerHTML='<h3>How can you improve your score?</h3>'+(t.length?t.map(x=>'<p>'+x+'</p>').join(''):'<p>✅ You meet all the targets in this check. Review it once a year.</p>')+'<p><b>Want help planning your SIP and goals? Consult with me.</b></p><a class="btn solid" target="_blank" rel="noopener" href="https://wa.me/919766291265?text='+encodeURIComponent('Hello, I checked my financial health score and want to discuss my SIP and goals.')+'">💬 Talk to me on WhatsApp</a>'}
 function show(n){name=n;const [fs,,fm,nt]=T[n];$('pick').value=n;$('title').textContent=n+' calculator';$('formula').textContent=fm;$('note').textContent=nt;$('cmp').innerHTML='';saved=null;
 $('form').innerHTML=fs.map(([k,l,d,lo,hi,op])=>op?`<label>${l}<select id="in_${k}">${op.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}</select></label>`:`<label>${l}<input id="in_${k}" type="number" inputmode="decimal" value="${d}" min="${lo}" max="${hi}"></label>`).join('');run()}
 let saved=null;
