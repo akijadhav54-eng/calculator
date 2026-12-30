@@ -1,85 +1,144 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Position size calculator</title>
+<meta name="claude:search" content="A position size calculator for traders. Enter capital, risk percent, entry and stop-loss to get a share quantity, or use the F&O spread tab to get a lot count. A simple single-card form.">
 <style>
-  :root { --bg:#eef3f1; --card:#fff; --ink:#12302b; --muted:#566b66; --accent:#0b7a63; --line:#c9d8d3; color-scheme:light; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#0f1c19; --card:#172925; --ink:#e6f2ee; --muted:#9db5ae; --accent:#4fd1b0; --line:#2f4a43; color-scheme:dark; }
-  }
-  * { box-sizing:border-box; }
-  body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font-family:system-ui, sans-serif; }
-  main { max-width:440px; margin:auto; background:var(--card); border-radius:12px; padding:20px; }
-  h1 { font-size:1.4rem; margin:0 0 4px; }
-  h2 { font-size:1.05rem; margin:24px 0 0; border-top:1px solid var(--line); padding-top:16px; }
-  p { color:var(--muted); margin:4px 0; }
-  label { display:block; margin-top:14px; font-weight:600; }
-  input { width:100%; margin-top:6px; padding:11px; font-size:1rem; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); }
-  output { display:block; margin-top:14px; line-height:1.7; }
-  output strong { color:var(--accent); font-size:1.5rem; }
+:root{color-scheme:light dark;--bg:#eef2f1;--card:#fff;--ink:#152321;--mute:#586966;--line:#c9d4d2;--go:#08713f;--stop:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1716;--card:#18211f;--ink:#e8f0ee;--mute:#9db0ac;--line:#35433f;--go:#55d695;--stop:#ff8a80}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:440px;margin:auto;background:var(--card);border-radius:20px;padding:22px}
+h1{font-size:1.45rem;margin:0 0 16px}
+.tabs{display:flex;gap:8px}
+button{font:inherit;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+label{display:block;margin:16px 0 6px;font-weight:600}
+input,select{width:100%;font:inherit;font-size:1.1rem;padding:12px 18px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink)}
+input[type=range]{padding:0;border:0;accent-color:var(--ink)}
+output{float:right;font-size:1.3rem}
+small{color:var(--mute)}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0 0}
+.result{margin-top:20px;padding:18px;border:2px solid var(--go);border-radius:14px}
+#qty{font-size:2.6rem;font-weight:800;color:var(--go);font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+#warn{color:var(--stop);font-weight:600;margin:8px 0 0;white-space:pre-line}
+[hidden]{display:none}
 </style>
 </head>
 <body>
 <main>
-  <h1>Position size calculator</h1>
-  <p>Know your capital before you take a trade.</p>
+<h1>Position size calculator</h1>
+<div class="tabs">
+  <button id="tCash" aria-pressed="true">Cash market</button>
+  <button id="tFno" aria-pressed="false">F&amp;O spread</button>
+</div>
 
-  <label>Money you can lose in one trade (₹)
-    <input id="risk" type="number" min="0" value="3000">
-  </label>
-  <label>Risk as % of capital
-    <input id="pct" type="number" min="0" max="100" step="0.1" value="2">
-  </label>
-  <output id="capitalOut" aria-live="polite"></output>
+<label for="cap">Trading capital (₹)</label>
+<input id="cap" type="number" inputmode="decimal" value="10000" min="0">
 
-  <h2>How many shares to buy</h2>
-  <label>Buy price (₹)
-    <input id="entry" type="number" min="0" step="0.05" value="500">
-  </label>
-  <label>Stop loss price (₹)
-    <input id="stop" type="number" min="0" step="0.05" value="480">
-  </label>
-  <output id="qtyOut" aria-live="polite"></output>
-  <p>Brokerage, taxes and price gaps can make the real loss bigger.</p>
+<label for="risk">Risk per trade <output id="riskOut"></output></label>
+<input id="risk" type="range" min="0.5" max="2" step="0.25" value="2">
+<small>Your rupee risk budget: <b id="budget"></b></small>
+<hr>
+
+<section id="cash">
+  <label for="entry">Entry price (₹)</label>
+  <input id="entry" type="number" inputmode="decimal" value="405" min="0">
+  <label for="sl">Stop-loss price (₹)</label>
+  <input id="sl" type="number" inputmode="decimal" value="390" min="0">
+</section>
+
+<section id="fno" hidden>
+  <label for="type">Spread type</label>
+  <select id="type">
+    <option value="credit">Credit spread (you receive premium)</option>
+    <option value="debit">Debit spread, e.g. bull call (you pay premium)</option>
+  </select>
+  <div id="widthBox">
+    <label for="width">Gap between the two strikes (points)</label>
+    <input id="width" type="number" inputmode="decimal" value="50" min="0">
+  </div>
+  <label for="prem">Net premium per share (₹)</label>
+  <input id="prem" type="number" inputmode="decimal" value="15" min="0">
+  <label for="lot">Lot size (check with your broker)</label>
+  <input id="lot" type="number" inputmode="numeric" value="50" min="1">
+</section>
+
+<div class="result" aria-live="polite">
+  <small>Suggested quantity (before costs and slippage)</small>
+  <div id="qty"></div>
+  <div id="details"></div>
+  <p id="warn"></p>
+</div>
+<p><small>Slippage means getting a slightly worse price than you expected. A price gap can jump past your stop-loss, so your real loss can be bigger.</small></p>
 </main>
 
 <script>
-  const $ = id => document.getElementById(id);
-  const rupees = n => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+const rs = n => '₹' + n.toLocaleString('en-IN', {maximumFractionDigits: 2});
+const row = (a, b) => `<div class="row"><span>${a}</span><b>${b}</b></div>`;
+let mode = 'cash';
 
-  function calculate() {
-    const risk = Number($('risk').value);
-    const pct = Number($('pct').value);
-    const entry = Number($('entry').value);
-    const stop = Number($('stop').value);
+function calc() {
+  const cap = num('cap'), pct = num('risk'), budget = cap * pct / 100;
+  $('riskOut').textContent = pct + '%';
+  $('budget').textContent = rs(budget);
+  $('widthBox').hidden = $('type').value === 'debit';
+  let qty = '—', details = '', warn = [];
 
-    if (risk <= 0 || pct <= 0 || pct > 100) {
-      $('capitalOut').textContent = 'Enter a risk amount and a % between 0 and 100.';
-      $('qtyOut').textContent = '';
-      return;
-    }
-    const capital = risk * 100 / pct;
-    $('capitalOut').innerHTML = 'Capital needed<br><strong>' + rupees(capital) + '</strong>';
-
-    if (entry <= 0 || stop <= 0 || stop >= entry) {
-      $('qtyOut').textContent = 'Stop loss must be above 0 and below the buy price.';
-      return;
-    }
-    // Shares allowed by risk, but never more than your capital can buy
-    const byRisk = Math.floor(risk / (entry - stop) + 1e-9);
-    const byMoney = Math.floor(capital / entry + 1e-9);
-    const qty = Math.min(byRisk, byMoney);
-
-    $('qtyOut').innerHTML = 'Buy quantity<br><strong>' + qty + ' shares</strong><br>' +
-      'Money used: ' + rupees(qty * entry) + '<br>' +
-      'Loss if stop loss hits: ' + rupees(qty * (entry - stop)) +
-      (byMoney < byRisk ? '<br>Quantity is limited by your capital.' : '');
+  if (mode === 'cash') {
+    const e = num('entry'), s = num('sl');
+    if (cap > 0 && e > 0 && s > 0 && s < e) {
+      const per = e - s;
+      const byRisk = Math.floor(budget / per + 1e-9);
+      const n = Math.min(byRisk, Math.floor(cap / e));
+      qty = n + (n === 1 ? ' share' : ' shares');
+      const slPct = per / e * 100;
+      details = row('Money needed', rs(n * e)) +
+        row('Loss if stop-loss hits', rs(n * per)) +
+        row('Stop-loss distance', slPct.toFixed(2) + '%') +
+        row('5% target price', rs(e * 1.05));
+      if (slPct > 3.001) warn.push('Stop is wider than your 3% rule. A 3% stop is ' + rs(e * 0.97) + '.');
+      if (n < byRisk) warn.push('Quantity is limited by your capital.');
+      if (n === 0) warn.push('This trade does not fit your risk budget. Skip it.');
+    } else warn.push('Enter values above zero, with stop-loss below entry price (buy trades only).');
+  } else {
+    const debit = $('type').value === 'debit';
+    const w = num('width'), p = num('prem'), lot = num('lot');
+    const perShare = debit ? p : w - p;
+    if (cap > 0 && p > 0 && lot > 0 && perShare > 0) {
+      const perLot = perShare * lot;
+      const lots = Math.floor(budget / perLot + 1e-9);
+      qty = lots + (lots === 1 ? ' lot' : ' lots');
+      details = row('Max loss per lot', rs(perLot)) +
+        row('Total max loss', rs(lots * perLot)) +
+        row('Total shares', lots * lot);
+      if (lots === 0) warn.push('Even 1 lot risks more than your budget. Skip this trade.');
+      warn.push('Margin or premium needed is not checked here. Confirm it with your broker.');
+    } else warn.push('Enter values above zero. For a credit spread, premium must be less than the strike gap.');
   }
+  $('qty').textContent = qty;
+  $('details').innerHTML = details;
+  $('warn').textContent = warn.join('\n');
+}
 
-  document.querySelectorAll('input').forEach(i => i.addEventListener('input', calculate));
-  calculate();
+function setMode(m) {
+  mode = m;
+  $('cash').hidden = m !== 'cash';
+  $('fno').hidden = m !== 'fno';
+  $('tCash').setAttribute('aria-pressed', m === 'cash');
+  $('tFno').setAttribute('aria-pressed', m === 'fno');
+  calc();
+}
+$('tCash').onclick = () => setMode('cash');
+$('tFno').onclick = () => setMode('fno');
+document.addEventListener('input', calc);
+calc();
 </script>
 </body>
 </html>
